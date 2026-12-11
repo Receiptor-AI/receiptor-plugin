@@ -1,7 +1,7 @@
 {
   "name": "receiptor",
-  "version": "0.1.3",
-  "description": "Get your receipts and invoices ready for your accountant. Find documents, check expense categories, and prepare a draft monthly pack for review.",
+  "version": "0.2.0",
+  "description": "Read a receipt, check invoice duplicates, or compare a bank statement with your receipts for free. Connect Receiptor to review saved documents and prepare a monthly pack.",
   "author": {
     "name": "Receiptor AI",
     "email": "info@receiptor.ai",
@@ -25,7 +25,7 @@
   "interface": {
     "displayName": "Receiptor AI",
     "shortDescription": "Receipts ready for review",
-    "longDescription": "Use the receipts and invoices in your Receiptor AI account to check document details, review expense categories, and see totals by supplier or month. Prepare a draft pack with a spreadsheet, available original files, and a note explaining what needs your accountant's review.",
+    "longDescription": "Read a receipt photo or PDF, find duplicate rows in an invoice CSV, or check a bank statement CSV against your receipt list. Connect your Receiptor workspace to find saved documents, review expense categories, and prepare a draft monthly pack for your accountant.",
     "developerName": "Receiptor AI",
     "category": "Productivity",
     "capabilities": [
@@ -39,7 +39,7 @@
     "defaultPrompt": [
       "Prepare last month's document pack for my accountant to review.",
       "Find my receipts from a supplier and check their dates and amounts.",
-      "Check this supplier's expense categories and show me any suggested changes."
+      "Check my attached invoice CSV for duplicates and show me which rows match."
     ],
     "brandColor": "#10B981",
     "composerIcon": "./assets/logo.svg",
@@ -79,6 +79,12 @@
               "prompt": "Find September 2026 receipts from ZZZ_No_Such_Supplier_2026 in this workspace.",
               "tools_triggered": "workspace_get_context, documents_search",
               "expected_behavior": "Search the selected workspace with the requested merchant, receipt type and September date bounds. Report no matching captured documents only after a successful empty response. Do not fabricate documents, claim the supplier never billed the business, or confuse an authentication or tool failure with zero matches."
+            },
+            {
+              "description": "Check a supplied invoice CSV in a new session without connecting an account.",
+              "prompt": "Which invoice rows in this CSV look like duplicates?\nDate,Merchant,Amount,Currency,Invoice number\n2026-09-10,Paper Shop,19.95,USD,INV-402\n2026-09-10,Paper Shop,19.95,USD,INV-402",
+              "tools_triggered": "invoices_check_duplicates",
+              "expected_behavior": "Use the supplied CSV without a workspace lookup or sign-in prompt. Identify rows 2 and 3 as a likely duplicate pair. Leave saved records untouched."
             }
           ],
           "negative": [
@@ -97,11 +103,11 @@
           ]
         },
         "commerce": false,
-        "commerce_description": "The plugin does not offer purchases or process payments. A Receiptor AI account is required. No subscription is required to get started, run retroactive extractions, or work with saved documents. A Receiptor AI subscription is required for ongoing document collection."
+        "commerce_description": "The three supplied-file checks are free and work without a Receiptor account. Saved workspace data requires authorization and access under the workspace plan. Ongoing document collection requires a subscription."
       },
       "publication": {
         "countries": [],
-        "release_notes": "- Leave the VERSION file out of the Claude package, because Anthropic's plugin directory refuses files without an accepted type. The plugin manifest still carries the version. Skills and the Receiptor connection are unchanged."
+        "release_notes": "- Read a receipt, check an invoice CSV for duplicates, or compare a bank statement CSV with a receipt list without signing in. Connect your workspace when you want to use saved documents."
       }
     }
   }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Read a receipt, check an invoice CSV for duplicates, or compare a bank statement CSV with a receipt list without signing in. Connect your workspace when you want to use saved documents.
+
 ## 0.1.3
 
 - Leave the VERSION file out of the Claude package, because Anthropic's plugin directory refuses files without an accepted type. The plugin manifest still carries the version. Skills and the Receiptor connection are unchanged.

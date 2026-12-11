@@ -19,7 +19,7 @@ This is the independent `receiptor-plugin` Git repository. Paths and commands be
 
 ## PR authority
 
-Only Kai may create or publish PRs, including drafts. Kai means a task explicitly launched through Gleap Kai Code (Cloud or Bridge); a standalone Codex, Claude or CLI session is not Kai, even when configuring Kai. Other agents hand off changes and validation results without creating a PR through any tool, API or browser. Follow the repository's configured default/base branch; do not invent a staging branch. Preserve unrelated work, never force-push protected branches, and leave merges, releases and production changes to Romeo's explicit instruction.
+Any agent may open a pull request, drafts included, for its own task branch into this repository's configured base branch, once the task's validation passes and the branch is pushed. The one exception is a release: never open, publish or merge a pull request from `staging` into `main`; that is Romeo's alone. Kai means a task explicitly launched through Gleap Kai Code (Cloud or Bridge). Follow the repository's configured default/base branch; do not invent a staging branch. Preserve unrelated work, never force-push protected branches, and leave merges, releases and production changes to Romeo's explicit instruction.
 
 ## Scope and validation
 

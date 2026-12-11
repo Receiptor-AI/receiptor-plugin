@@ -66,6 +66,11 @@ class ReleaseTests(unittest.TestCase):
                 release.build(self.root, self.output)
         self.assertFalse(self.output.exists())
 
+    def test_codex_marketplace_defers_sign_in_for_free_tools(self):
+        marketplace = release.read_json(release.ROOT / ".agents/plugins/marketplace.json")
+        plugin = next(entry for entry in marketplace["plugins"] if entry["name"] == "receiptor")
+        self.assertEqual(plugin["policy"]["authentication"], "ON_USE")
+
     def test_host_archives_share_skills_and_isolate_configuration(self):
         (self.root / ".env").write_text("SECRET=never-package")
         (self.root / ".app.json").write_text("private binding")
