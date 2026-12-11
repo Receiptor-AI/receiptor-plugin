@@ -1,6 +1,6 @@
 # Workspace checks
 
-Use these checks before a Receiptor task, or when the user asks whether a workspace is ready for that task. They use existing MCP tools and apply across hosts. Read the connected server's schemas; do not assume a tool or argument is available because it appears in these instructions.
+Use these checks for tasks involving saved workspace data, or when the user asks whether a workspace is ready. For files the user supplies, follow the [document review skill](../skills/document-review/SKILL.md#files-supplied-by-the-user). They use existing MCP tools and apply across hosts. Read the connected server's schemas; do not assume a tool or argument is available because it appears in these instructions.
 
 ## Access and scope
 

@@ -2,7 +2,7 @@
 
 Get your receipts and invoices ready for your accountant. Find documents, check expense categories, and prepare a draft monthly pack for review.
 
-Receiptor AI collects and organizes receipts and invoices from connected email accounts, WhatsApp, and uploads. This plugin lets you work with those saved documents in Claude, Codex, or Cursor.
+Receiptor AI collects and organizes receipts and invoices from connected email accounts, WhatsApp, and uploads. In Claude, Codex, or Cursor, you can check a file you supply for free. Connect your Receiptor account to work with documents already in your workspace.
 
 Ask for what you need in your own words. Your assistant helps you find documents, check unclear details, and prepare files to hand over, with less searching and sorting by hand.
 
@@ -10,7 +10,8 @@ Ask for what you need in your own words. Your assistant helps you find documents
 
 | Task | How it helps |
 | --- | --- |
-| Find and check documents | Look up a receipt or invoice by supplier or date. Check its amount, details, possible duplicates, or whether it was sent to accounting software. |
+| Check a file without signing in | Read the printed fields on a receipt, find likely duplicates in an invoice CSV, or compare a bank CSV with your receipt list. |
+| Find and check saved documents | Look up a receipt or invoice by supplier or date. Check its amount, details, possible duplicates, or whether it was sent to accounting software. |
 | Review expense categories | Check how documents are categorized and preview corrections before approving changes. |
 | Summarize your documents | See document counts and totals by supplier, category, or month. Your assistant explains limits that affect the totals. |
 | Prepare a monthly document pack | Gather a draft spreadsheet, available original files, and questions for your accountant to review. |
@@ -29,8 +30,10 @@ The monthly pack is currently in testing. Creating its files requires an assista
 ## Get started
 
 1. Install the plugin in your AI assistant.
-2. Connect your Receiptor AI account and choose the workspace you want to use.
-3. Ask for the task you need. For example:
+2. To try a free check, attach a receipt or CSV and ask what you want to check.
+3. To use saved documents, connect your Receiptor account and select your workspace.
+
+> Check the attached invoice CSV for likely duplicates and show me which rows match.
 
 > Prepare September's document pack for my accountant to review.
 
@@ -40,13 +43,15 @@ The monthly pack is currently in testing. Creating its files requires an assista
 
 > Show this month's document totals by supplier, with each currency separate.
 
-A Receiptor AI account is required. You can get started without a subscription, run retroactive extractions, and work with saved documents. Ongoing document collection requires a Receiptor AI subscription.
+The supplied-file checks work without a Receiptor account. Workspace tools follow your permissions and plan. Ongoing document collection requires a Receiptor AI subscription.
 
 Preparing a pack reads your existing records. Changes to records, saved business guidance, accounting exports, and sharing require your permission and any approvals Receiptor requires.
 
 ## Your data
 
-Your assistant connects to Receiptor's server at `https://mcp.receiptor.ai` using the account and workspace you authorize. This connection uses MCP, the standard AI assistants use to work with other services, and OAuth for sign-in.
+Your assistant sends the files you choose to Receiptor’s MCP server at `https://mcp.receiptor.ai`. The spreadsheet checks compare the rows you supply. The receipt reader sends the selected image or PDF to OpenAI for transcription and uses a daily free read.
+
+For workspace tasks, OAuth connects your assistant to the Receiptor account and workspace you authorize.
 
 When you ask for a task, the assistant sends Receiptor the details needed to carry it out. These may include search terms, document IDs, dates, business filters, information you provide, and proposed changes.
 
@@ -96,10 +101,10 @@ The package includes Claude, Codex, and Cursor manifests, four skills, shared wo
 }
 ```
 
-Complete OAuth after installation. Confirm the active workspace with `workspace_get_context`; use `workspaces_list` and `workspace_switch` to change it.
+Start a supplied-file check directly. For saved records, complete OAuth and use `workspace_get_context` to confirm the active workspace. Use `workspaces_list` and `workspace_switch` to change it.
 
-Each skill reads `references/workspace-checks.md` for the checks its task needs. Tools such as `context_readiness`, `sources_email_list`, and `integrations_list` remain available to other MCP clients. Clients that do not load this plugin need the skill instructions supplied separately.
+Skills that access saved records use `references/workspace-checks.md` for the checks each task needs. Tools such as `context_readiness`, `sources_email_list`, and `integrations_list` remain available to other MCP clients. Clients that do not load this plugin need the skill instructions supplied separately.
 
-The skills are `document-review`, `categorization-review`, `document-analysis`, and `month-end-document-pack`. They use live Receiptor data and preserve the service's authorization and approval requirements.
+The skills are `document-review`, `categorization-review`, `document-analysis`, and `month-end-document-pack`. Document review also handles supplied files. Workspace workflows use live Receiptor data and follow the service’s authorization and approval requirements.
 
 </details>
