@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+
+- Declare in the OpenAI package that the Receiptor connection signs in with OAuth. OpenAI refuses new plugins without this. The Claude and Cursor packages, skills and the Receiptor connection are unchanged.
+
 ## 0.2.3
 
 - Leave images out of the Claude package. The Claude listing icon is uploaded in the directory portal, and Anthropic's directory refused 0.2.2 for an icon image that the live version does not have. Skills and the Receiptor connection are unchanged.

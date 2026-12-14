@@ -20,6 +20,18 @@ MANIFESTS = {
 COMMON_FILES = ("README.md", "LICENSE", "VERSION")
 COMMON_DIRS = ("skills", "references", "assets")
 SHIPPED_PATHS = (*COMMON_FILES, *COMMON_DIRS, "rules", "mcp.json", ".claude-plugin", *MANIFESTS.values())
+# OpenAI refuses a new public plugin whose MCP server does not say how people
+# sign in. These are the endpoints the server's own OAuth metadata publishes;
+# each ChatGPT connection registers its own client (dynamic client registration).
+# Only the OpenAI package carries this: Anthropic's directory refuses any change
+# to how the live Claude plugin declares its MCP server, so mcp.json stays plain.
+OPENAI_MCP_AUTH = {
+    "type": "oauth",
+    "authorizationUrl": "https://app.receiptor.ai/oauth/authorize?issuer=https%3A%2F%2Fmcp.receiptor.ai",
+    "tokenUrl": "https://api.receiptor.ai/v1/oauth/token",
+    "registrationUrl": "https://api.receiptor.ai/v1/oauth/register",
+    "client": {"mode": "dcr"},
+}
 
 
 def git(root, *args):
@@ -132,6 +144,7 @@ def package_files(root, host, info):
             if server.get("type") != "http" or not server.get("url", "").startswith("https://"):
                 raise ValueError("Expected a remote HTTPS MCP server")
             server["type"] = "streamable-http"
+            server["extensions"] = {"com.openai": {"auth": copy.deepcopy(OPENAI_MCP_AUTH)}}
     else:
         path = MANIFESTS[host]
         files[path] = (root / path).read_bytes()
