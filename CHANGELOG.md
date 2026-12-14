@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5
+
+- Declare in the OpenAI package that the Receiptor connection works both without signing in (the free file tools) and with OAuth (workspace tools), which OpenAI calls "mixed". The Claude and Cursor packages, skills and the Receiptor connection are unchanged.
+
 ## 0.2.4
 
 - Declare in the OpenAI package that the Receiptor connection signs in with OAuth. OpenAI refuses new plugins without this. The Claude and Cursor packages, skills and the Receiptor connection are unchanged.

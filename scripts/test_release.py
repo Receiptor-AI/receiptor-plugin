@@ -140,13 +140,15 @@ class ReleaseTests(unittest.TestCase):
 
     def test_openai_archive_declares_oauth_sign_in(self):
         # OpenAI refuses a new public plugin whose MCP server does not declare
-        # how people sign in. Receiptor registers each client dynamically.
+        # how people sign in. The file tools work without signing in and the
+        # workspace tools need OAuth, which OpenAI calls "mixed". Receiptor
+        # registers each client dynamically.
         with patch.object(release, "git", side_effect=self.mock_git):
             release.build(self.root, self.output)
         with zipfile.ZipFile(self.output / "receiptor-openai.zip") as archive:
             server = json.loads(archive.read("receiptor/mcp.json"))["mcpServers"]["receiptor"]
         self.assertEqual(server["extensions"]["com.openai"]["auth"], {
-            "type": "oauth",
+            "type": "mixed",
             "authorizationUrl": "https://app.receiptor.ai/oauth/authorize?issuer=https%3A%2F%2Fmcp.receiptor.ai",
             "tokenUrl": "https://api.receiptor.ai/v1/oauth/token",
             "registrationUrl": "https://api.receiptor.ai/v1/oauth/register",
