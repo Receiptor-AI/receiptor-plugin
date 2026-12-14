@@ -47,6 +47,41 @@ The supplied-file checks work without a Receiptor account. Workspace tools follo
 
 Preparing a pack reads your existing records. Changes to records, saved business guidance, accounting exports, and sharing require your permission and any approvals Receiptor requires.
 
+## What the connected tools can change
+
+The free file checks only read the file you send. When you connect a Receiptor account, the server also offers tools that change your workspace or reach other people and services. Your assistant uses them only when a task needs them, within your Receiptor permissions and plan. Depending on your assistant's settings, it asks you before it runs a tool that changes something. Sending to accounting software, exports, business clean-ups, duplicate fixes and unlinking an accounting export also need your approval in Receiptor.
+
+**Send**
+
+- Send documents to Xero or QuickBooks, or export them as CSV, PDF or ZIP files, to email addresses you name or to connected accounting software (`integrations_send`, `exports_create`, `exports_retry`).
+- Email a report to members of your workspace (`notifications_email_report`).
+- For recharges, which bill another business for costs you paid on its behalf: create the invoice in QuickBooks and email it, with its list of costs and receipts, to that business (`recharges_create_invoice`, `recharges_send`).
+
+**Delete or remove**
+
+- Archive documents, which you can restore later, and resolve or undo duplicates (`documents_archive`, `documents_resolve_duplicates`, `documents_unlink_duplicate`).
+- Permanently delete a business, an automation, a saved view or a mobile scanner (`businesses_delete`, `automations_delete`, `views_delete`, `mobile_scanners_delete`).
+- Merge, consolidate or clean up businesses (`businesses_merge`, `businesses_consolidate`, `businesses_clean_up`).
+- Delete an email source, which stops monitoring that inbox and disconnects it (`email_sources_delete`).
+- Archive saved business guidance, cancel a recharge, or unlink a document from its accounting export (`memories_archive`, `recharges_cancel`, `integrations_unlink_export`).
+- Approve a pending request, which runs the action that request describes (`approvals_approve`).
+
+**Change access**
+
+- Start a connection to Google or Microsoft email, Xero, QuickBooks, Google Drive or Dropbox, or reconnect an email account. You sign in with that service yourself (`integrations_connect`, `email_sources_reauthorize`).
+- Turn inbox monitoring on or off (`email_sources_enable_monitoring`, `email_sources_disable_monitoring`).
+- Turn a mobile scanner on or off, which decides whether documents sent from that phone number are processed (`mobile_scanners_activate`, `mobile_scanners_deactivate`).
+
+No tool adds or removes workspace members or changes their roles.
+
+**Pay**
+
+No tool pays money or changes your Receiptor subscription. The billing tools only read your plan and payment history. A recharge invoice asks another business to pay you; it does not take a payment.
+
+**Other changes**
+
+Tools can also edit document details and expense categories, rename or merge suppliers, save business guidance, create automations and saved views, and update your workspace's business details.
+
 ## Your data
 
 Your assistant sends the files you choose to Receiptor’s MCP server at `https://mcp.receiptor.ai`. The spreadsheet checks compare the rows you supply. The receipt reader sends the selected image or PDF to OpenAI for transcription and uses a daily free read.
@@ -88,7 +123,7 @@ Add the plugin marketplace in Codex:
 codex plugin marketplace add Receiptor-AI/receiptor-plugin
 ```
 
-The package includes Claude, Codex, and Cursor manifests, four skills, shared workspace checks, and Cursor operating rules. The Claude and Codex manifests explicitly reference the shared `mcp.json` connection configuration:
+The package includes Claude, Codex, and Cursor manifests, four skills, shared workspace checks, and Cursor operating rules. The source keeps one shared `mcp.json` connection configuration. The Claude package ships it as `.mcp.json`, which Claude Code loads on its own:
 
 ```json
 {
@@ -103,7 +138,7 @@ The package includes Claude, Codex, and Cursor manifests, four skills, shared wo
 
 Start a supplied-file check directly. For saved records, complete OAuth and use `workspace_get_context` to confirm the active workspace. Use `workspaces_list` and `workspace_switch` to change it.
 
-Skills that access saved records use `references/workspace-checks.md` for the checks each task needs. Tools such as `context_readiness`, `sources_email_list`, and `integrations_list` remain available to other MCP clients. Clients that do not load this plugin need the skill instructions supplied separately.
+Skills that access saved records use `references/workspace-checks.md` for the checks each task needs. Tools such as `context_check_readiness`, `email_sources_list`, and `integrations_list` remain available to other MCP clients. Clients that do not load this plugin need the skill instructions supplied separately.
 
 The skills are `document-review`, `categorization-review`, `document-analysis`, and `month-end-document-pack`. Document review also handles supplied files. Workspace workflows use live Receiptor data and follow the service’s authorization and approval requirements.
 
