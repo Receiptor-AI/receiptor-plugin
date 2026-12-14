@@ -1,6 +1,6 @@
 {
-  "version": "0.2.2",
-  "sourceCommit": "0453767a33cf3d5d4e67ea03a2790ce4c0c20d09",
+  "version": "0.2.3",
+  "sourceCommit": "6496eb2ba8e0e433dd4fc685d28b67f0d2a1bd45",
   "sourceDirty": false,
   "buildKind": "release"
 }
