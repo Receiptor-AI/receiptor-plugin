@@ -19,7 +19,7 @@ class ReleaseTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name) / "source"
         self.root.mkdir()
-        for name in (*release.COMMON_FILES, "CHANGELOG.md", "mcp.json", ".claude-plugin/icon.png", *release.MANIFESTS.values()):
+        for name in (*release.COMMON_FILES, "CHANGELOG.md", "mcp.json", *release.MANIFESTS.values()):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(release.ROOT / name, path)
@@ -107,11 +107,10 @@ class ReleaseTests(unittest.TestCase):
         # organizations it has not verified. The release workflow publishes this
         # archive's contents to the branch the directory tracks, so it must stay
         # within the accepted types: Markdown, text, JSON, YAML or raster images.
-        # Of files without such a type, only the license, a readme, .gitignore and
-        # the declared icon are accepted; it refused 0.1.2 for shipping VERSION.
+        # Of files without such a type, only the license, a readme and .gitignore
+        # are accepted; it refused 0.1.2 for shipping VERSION.
         allowed_suffixes = {".md", ".txt", ".json", ".yaml", ".yml", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
         images = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
-        icon = release.read_json(self.root / release.MANIFESTS["claude"])["icon"].removeprefix("./")
         with patch.object(release, "git", side_effect=self.mock_git):
             release.build(self.root, self.output)
         with zipfile.ZipFile(self.output / "receiptor-claude.zip") as archive:
@@ -119,40 +118,36 @@ class ReleaseTests(unittest.TestCase):
                 path = name.removeprefix("receiptor/")
                 suffix = Path(path).suffix.lower()
                 with self.subTest(path=path):
-                    self.assertTrue(suffix in allowed_suffixes or path in {"LICENSE", icon})
+                    self.assertTrue(suffix in allowed_suffixes or path == "LICENSE")
                     if suffix not in images:
                         content = archive.read(name)
                         content.decode("utf-8")
                         self.assertNotIn(b"\0", content)
                         self.assertFalse(content.startswith(b"#!"))
 
-    def test_claude_icon_meets_directory_listing_rules(self):
-        # The directory's listing icon must be a square PNG or JPEG, 512 to 2048 px
-        # on each side and under 2 MB; it does not accept SVG or WebP. We ship PNG.
-        icon = release.read_json(self.root / release.MANIFESTS["claude"])["icon"].removeprefix("./")
+    def test_claude_archive_ships_no_images(self):
+        # The directory refuses images it cannot check unless they match the live
+        # version (it refused 0.2.2 for its icon PNG). The listing icon is uploaded in
+        # the portal, not read from the package, so the plugin needs no image at all.
         with patch.object(release, "git", side_effect=self.mock_git):
             release.build(self.root, self.output)
         with zipfile.ZipFile(self.output / "receiptor-claude.zip") as archive:
-            content = archive.read("receiptor/" + icon)
-        self.assertTrue(content.startswith(b"\x89PNG\r\n\x1a\n"), f"{icon} is not a PNG")
-        width, height = struct.unpack(">II", content[16:24])
-        self.assertEqual(width, height)
-        self.assertTrue(512 <= width <= 2048)
-        self.assertLess(len(content), 2 * 1024 * 1024)
+            names = archive.namelist()
+            manifest = json.loads(archive.read("receiptor/" + release.MANIFESTS["claude"]))
+        images = [name for name in names if Path(name).suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".svg"}]
+        self.assertEqual(images, [])
+        self.assertNotIn("icon", manifest)
 
     def test_claude_archive_keeps_live_mcp_declaration(self):
         # The directory refuses any change to how a live plugin declares its MCP
         # servers. The live 0.1.0 points to mcp.json from the manifest; 0.2.1 moved
         # the same server to a root .mcp.json and was refused, so keep that layout.
-        # The listing icon belongs at .claude-plugin/icon.png.
         with patch.object(release, "git", side_effect=self.mock_git):
             release.build(self.root, self.output)
         with zipfile.ZipFile(self.output / "receiptor-claude.zip") as archive:
             names = archive.namelist()
             manifest = json.loads(archive.read("receiptor/" + release.MANIFESTS["claude"]))
             servers = json.loads(archive.read("receiptor/mcp.json"))["mcpServers"]
-        self.assertEqual(manifest["icon"], "./.claude-plugin/icon.png")
-        self.assertIn("receiptor/.claude-plugin/icon.png", names)
         self.assertEqual(manifest["mcpServers"], "./mcp.json")
         self.assertNotIn("receiptor/.mcp.json", names)
         self.assertEqual(servers, {"receiptor": {"type": "http", "url": "https://mcp.receiptor.ai"}})

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- Leave images out of the Claude package. The Claude listing icon is uploaded in the directory portal, and Anthropic's directory refused 0.2.2 for an icon image that the live version does not have. Skills and the Receiptor connection are unchanged.
+
 ## 0.2.2
 
 - Skills now name the Receiptor tools by the names the server uses (for example `documents_bulk_edit` and `email_sources_list`). Before, some steps pointed to tool names that no longer exist.

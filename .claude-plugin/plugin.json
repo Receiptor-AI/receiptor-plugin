@@ -1,7 +1,7 @@
 {
   "name": "receiptor",
   "displayName": "Receiptor AI",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Read a receipt, check invoice duplicates, or compare a bank statement with your receipts for free. Connect Receiptor to review saved documents and prepare a monthly pack.",
   "author": {
     "name": "Receiptor AI",
@@ -9,7 +9,6 @@
     "url": "https://receiptor.ai"
   },
   "homepage": "https://docs.receiptor.ai/introduction",
-  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://docs.receiptor.ai/api/mcp/introduction",
   "supportUrl": "https://help.receiptor.ai",
   "privacyPolicyUrl": "https://receiptor.ai/privacy",

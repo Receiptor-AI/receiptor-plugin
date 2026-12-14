@@ -1,6 +1,6 @@
 {
   "name": "receiptor",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Read a receipt, check invoice duplicates, or compare a bank statement with your receipts for free. Connect Receiptor to review saved documents and prepare a monthly pack.",
   "author": {
     "name": "Receiptor AI",
@@ -101,7 +101,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "- Skills now name the Receiptor tools by the names the server uses (for example `documents_bulk_edit` and `email_sources_list`). Before, some steps pointed to tool names that no longer exist.\n- Declare the Receiptor connection in the Claude package from the manifest's `mcp.json`, as the live version does. Anthropic's directory refused 0.2.1, which moved the same server to `.mcp.json`.\n- Keep exactly five positive review test cases for OpenAI's plugin review, which refuses any other number, and check this before each release."
+        "release_notes": "- Leave images out of the Claude package. The Claude listing icon is uploaded in the directory portal, and Anthropic's directory refused 0.2.2 for an icon image that the live version does not have. Skills and the Receiptor connection are unchanged."
       }
     }
   }

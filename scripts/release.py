@@ -136,16 +136,16 @@ def package_files(root, host, info):
         path = MANIFESTS[host]
         files[path] = (root / path).read_bytes()
         if host == "claude":
-            # Anthropic's directory refuses SVG and extensionless files such as VERSION
-            # from unverified organizations. The Claude listing uses the PNG its
-            # manifest declares, and the manifest already carries the version.
+            # Anthropic's directory refuses extensionless files such as VERSION from
+            # unverified organizations; the manifest already carries the version. It
+            # also refuses images that differ from the live version's (it refused
+            # 0.2.2 for an icon PNG), and the listing icon is uploaded in the portal,
+            # so the Claude package ships no images.
             files = {
                 name: content
                 for name, content in files.items()
-                if name != "VERSION" and not name.endswith(".svg")
+                if name != "VERSION" and not name.startswith("assets/")
             }
-            icon = read_json(root / path)["icon"].removeprefix("./")
-            files[icon] = (root / icon).read_bytes()
             # The manifest and mcp.json ship unchanged. The directory refuses any
             # change to how a live plugin declares its MCP servers (it refused 0.2.1
             # for moving the same server to .mcp.json), so keep the live layout.
