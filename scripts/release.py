@@ -19,7 +19,7 @@ MANIFESTS = {
 }
 COMMON_FILES = ("README.md", "LICENSE", "VERSION")
 COMMON_DIRS = ("skills", "references", "assets")
-SHIPPED_PATHS = (*COMMON_FILES, *COMMON_DIRS, "rules", "mcp.json", *MANIFESTS.values())
+SHIPPED_PATHS = (*COMMON_FILES, *COMMON_DIRS, "rules", "mcp.json", ".claude-plugin", *MANIFESTS.values())
 
 
 def git(root, *args):
@@ -140,6 +140,17 @@ def package_files(root, host, info):
                 for name, content in files.items()
                 if name != "VERSION" and not name.endswith(".svg")
             }
+            manifest = read_json(root / path)
+            icon = manifest["icon"].removeprefix("./")
+            files[icon] = (root / icon).read_bytes()
+            # The directory reads a root mcp.json as another tool's agent-plugins
+            # manifest. Claude Code loads a root .mcp.json without a manifest key,
+            # so the package ships that and drops the source's mcpServers pointer,
+            # which Codex shares and local `claude --plugin-dir .` testing still uses.
+            manifest.pop("mcpServers", None)
+            files[path] = json_bytes(manifest)
+            files[".mcp.json"] = json_bytes(mcp)
+            return files
         if host == "cursor":
             for path in sorted((root / "rules").rglob("*.mdc")):
                 if path.is_symlink():

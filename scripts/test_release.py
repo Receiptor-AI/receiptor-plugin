@@ -18,7 +18,7 @@ class ReleaseTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name) / "source"
         self.root.mkdir()
-        for name in (*release.COMMON_FILES, "CHANGELOG.md", "mcp.json", *release.MANIFESTS.values()):
+        for name in (*release.COMMON_FILES, "CHANGELOG.md", "mcp.json", ".claude-plugin/icon.png", *release.MANIFESTS.values()):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(release.ROOT / name, path)
@@ -94,7 +94,8 @@ class ReleaseTests(unittest.TestCase):
                 for other, path in release.MANIFESTS.items():
                     if other != host:
                         self.assertNotIn("receiptor/" + path, names)
-                transport = json.loads(archive.read("receiptor/mcp.json"))["mcpServers"]["receiptor"]["type"]
+                mcp_path = ".mcp.json" if host == "claude" else "mcp.json"
+                transport = json.loads(archive.read("receiptor/" + mcp_path))["mcpServers"]["receiptor"]["type"]
                 self.assertEqual(transport, "streamable-http" if host == "openai" else "http")
                 skills.append({name: archive.read(name) for name in names if name.endswith("SKILL.md")})
         self.assertEqual(len(skills[0]), 4)
@@ -138,6 +139,22 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(width, height)
         self.assertTrue(512 <= width <= 2048)
         self.assertLess(len(content), 2 * 1024 * 1024)
+
+    def test_claude_archive_uses_directory_layout(self):
+        # The directory expects the listing icon at .claude-plugin/icon.png and the
+        # servers in a root .mcp.json, which Claude Code loads without a manifest
+        # key. It read mcp.json as another tool's agent-plugins manifest (0.2.0).
+        with patch.object(release, "git", side_effect=self.mock_git):
+            release.build(self.root, self.output)
+        with zipfile.ZipFile(self.output / "receiptor-claude.zip") as archive:
+            names = archive.namelist()
+            manifest = json.loads(archive.read("receiptor/" + release.MANIFESTS["claude"]))
+            servers = json.loads(archive.read("receiptor/.mcp.json"))["mcpServers"]
+        self.assertEqual(manifest["icon"], "./.claude-plugin/icon.png")
+        self.assertIn("receiptor/.claude-plugin/icon.png", names)
+        self.assertNotIn("receiptor/mcp.json", names)
+        self.assertNotIn("mcpServers", manifest)
+        self.assertEqual(servers["receiptor"]["url"], "https://mcp.receiptor.ai")
 
     def test_preview_records_dirty_state_and_has_distinct_name(self):
         with patch.object(release, "git", side_effect=lambda root, *args: "dirty" if args[0] == "status" else "a" * 40):

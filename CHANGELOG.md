@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Describe in the README which connected tools can send, delete or change access, and that none can pay. Anthropic's plugin directory refused 0.2.0 without this.
+- Ship the Claude listing icon at `.claude-plugin/icon.png` and the Receiptor connection as `.mcp.json`, the layout the directory expects. Skills and the Receiptor connection are unchanged.
+
 ## 0.2.0
 
 - Read a receipt, check an invoice CSV for duplicates, or compare a bank statement CSV with a receipt list without signing in. Connect your workspace when you want to use saved documents.

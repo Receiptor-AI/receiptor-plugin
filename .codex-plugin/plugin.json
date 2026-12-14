@@ -1,6 +1,6 @@
 {
   "name": "receiptor",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Read a receipt, check invoice duplicates, or compare a bank statement with your receipts for free. Connect Receiptor to review saved documents and prepare a monthly pack.",
   "author": {
     "name": "Receiptor AI",
@@ -107,7 +107,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "- Read a receipt, check an invoice CSV for duplicates, or compare a bank statement CSV with a receipt list without signing in. Connect your workspace when you want to use saved documents."
+        "release_notes": "- Describe in the README which connected tools can send, delete or change access, and that none can pay. Anthropic's plugin directory refused 0.2.0 without this.\n- Ship the Claude listing icon at `.claude-plugin/icon.png` and the Receiptor connection as `.mcp.json`, the layout the directory expects. Skills and the Receiptor connection are unchanged."
       }
     }
   }
