@@ -1,5 +1,6 @@
 """Regression coverage for release identity, isolation and publication guards."""
 
+import copy
 import json
 from pathlib import Path
 import shutil
@@ -94,8 +95,7 @@ class ReleaseTests(unittest.TestCase):
                 for other, path in release.MANIFESTS.items():
                     if other != host:
                         self.assertNotIn("receiptor/" + path, names)
-                mcp_path = ".mcp.json" if host == "claude" else "mcp.json"
-                transport = json.loads(archive.read("receiptor/" + mcp_path))["mcpServers"]["receiptor"]["type"]
+                transport = json.loads(archive.read("receiptor/mcp.json"))["mcpServers"]["receiptor"]["type"]
                 self.assertEqual(transport, "streamable-http" if host == "openai" else "http")
                 skills.append({name: archive.read(name) for name in names if name.endswith("SKILL.md")})
         self.assertEqual(len(skills[0]), 4)
@@ -140,21 +140,22 @@ class ReleaseTests(unittest.TestCase):
         self.assertTrue(512 <= width <= 2048)
         self.assertLess(len(content), 2 * 1024 * 1024)
 
-    def test_claude_archive_uses_directory_layout(self):
-        # The directory expects the listing icon at .claude-plugin/icon.png and the
-        # servers in a root .mcp.json, which Claude Code loads without a manifest
-        # key. It read mcp.json as another tool's agent-plugins manifest (0.2.0).
+    def test_claude_archive_keeps_live_mcp_declaration(self):
+        # The directory refuses any change to how a live plugin declares its MCP
+        # servers. The live 0.1.0 points to mcp.json from the manifest; 0.2.1 moved
+        # the same server to a root .mcp.json and was refused, so keep that layout.
+        # The listing icon belongs at .claude-plugin/icon.png.
         with patch.object(release, "git", side_effect=self.mock_git):
             release.build(self.root, self.output)
         with zipfile.ZipFile(self.output / "receiptor-claude.zip") as archive:
             names = archive.namelist()
             manifest = json.loads(archive.read("receiptor/" + release.MANIFESTS["claude"]))
-            servers = json.loads(archive.read("receiptor/.mcp.json"))["mcpServers"]
+            servers = json.loads(archive.read("receiptor/mcp.json"))["mcpServers"]
         self.assertEqual(manifest["icon"], "./.claude-plugin/icon.png")
         self.assertIn("receiptor/.claude-plugin/icon.png", names)
-        self.assertNotIn("receiptor/mcp.json", names)
-        self.assertNotIn("mcpServers", manifest)
-        self.assertEqual(servers["receiptor"]["url"], "https://mcp.receiptor.ai")
+        self.assertEqual(manifest["mcpServers"], "./mcp.json")
+        self.assertNotIn("receiptor/.mcp.json", names)
+        self.assertEqual(servers, {"receiptor": {"type": "http", "url": "https://mcp.receiptor.ai"}})
 
     def test_preview_records_dirty_state_and_has_distinct_name(self):
         with patch.object(release, "git", side_effect=lambda root, *args: "dirty" if args[0] == "status" else "a" * 40):
@@ -189,6 +190,16 @@ class ReleaseTests(unittest.TestCase):
             release.build(self.root, self.output)
             with self.assertRaisesRegex(ValueError, "separate output directory"):
                 release.build(self.root, self.output, preview=True)
+
+    def test_openai_review_needs_exactly_five_positive_cases(self):
+        path = self.root / release.MANIFESTS["codex"]
+        manifest = release.read_json(path)
+        cases = manifest["extensions"]["com.openai"]["review"]["test_cases"]["positive"]
+        self.assertEqual(len(cases), 5)
+        cases.append(copy.deepcopy(cases[0]))
+        path.write_bytes(release.json_bytes(manifest))
+        with self.assertRaisesRegex(ValueError, "exactly 5 positive"):
+            release.check(self.root)
 
     def test_invalid_versions_and_downgrades_are_rejected(self):
         for version in ("01.1.1", "0.1", "0.1.1-dev", "0.0.1"):

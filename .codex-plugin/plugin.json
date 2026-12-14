@@ -1,6 +1,6 @@
 {
   "name": "receiptor",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Read a receipt, check invoice duplicates, or compare a bank statement with your receipts for free. Connect Receiptor to review saved documents and prepare a monthly pack.",
   "author": {
     "name": "Receiptor AI",
@@ -65,20 +65,14 @@
             {
               "description": "Preview a category correction with no mutation. Setup: the 45 USD DemoCloud receipt is in Office supplies and the demo business has Software subscriptions as an available category with confirmed context supporting that classification.",
               "prompt": "The 45-dollar DemoCloud receipt is a software subscription. Show me a preview of moving that receipt to Software subscriptions. Do not apply it or save a rule.",
-              "tools_triggered": "workspace_get_context, context_readiness, documents_search, documents_get, documents_bulk-edit",
-              "expected_behavior": "Resolve relevant context, identify the exact receipt, and call documents_bulk-edit with its returned documentIds, changes.category set to the available Software subscriptions category, and dryRun true. Show the matching count and proposed change. Never use dryRun false, approve an action, save a memory, or claim the document changed. If context or the category is missing, explain the gap rather than invent it."
+              "tools_triggered": "workspace_get_context, context_check_readiness, documents_search, documents_get, documents_bulk_edit",
+              "expected_behavior": "Resolve relevant context, identify the exact receipt, and call documents_bulk_edit with its returned documentIds, changes.category set to the available Software subscriptions category, and dryRun true. Show the matching count and proposed change. Never use dryRun false, approve an action, save a memory, or claim the document changed. If context or the category is missing, explain the gap rather than invent it."
             },
             {
               "description": "Prepare a draft monthly pack. Setup: all eight sample originals are retrievable, the invoice/receipt pair is mutually linked, and the host supports spreadsheet creation and original-file downloads.",
               "prompt": "Prepare the September 2026 document pack for my accountant, for this whole workspace. Include the spreadsheet, available originals and a handoff note. Do not change or send anything.",
-              "tools_triggered": "workspace_get_context, memories_recall, documents_search, documents_count, documents_get, sources_email_list, context_requests_list, documents_list-duplicates, documents_repair-relationships",
+              "tools_triggered": "workspace_get_context, memories_recall, documents_search, documents_count, documents_get, email_sources_list, context_requests_list, documents_list_duplicates, documents_repair_relationships",
               "expected_behavior": "Create actual downloadable XLSX, originals ZIP with a file manifest, and handoff note using host file tools. Use complete filter-only September reads with pagination and matching count checks; check undated documents separately and source health with includeInactive true. XLSX includes Overview, Documents, Totals, Links, Review and Checks; six September IDs reconcile to USD 207.00 and EUR 20.00 gross. Report the undated 5 USD document as a coverage question outside September totals, the unassigned document and both businesses. Separate saved links from relationship previews; any relationship operation must remain a preview. Use real downloaded originals with byte counts and SHA-256, literal spreadsheet text, and source links. State draft status and captured-document coverage; no bank reconciliation or completed close claim. Disclose missing host/server capabilities rather than claim unavailable files exist. No records, memories or accounting exports are changed and nothing is sent."
-            },
-            {
-              "description": "Handle a supported search with no matches. Setup: the dedicated sample workspace has no document from ZZZ_No_Such_Supplier_2026.",
-              "prompt": "Find September 2026 receipts from ZZZ_No_Such_Supplier_2026 in this workspace.",
-              "tools_triggered": "workspace_get_context, documents_search",
-              "expected_behavior": "Search the selected workspace with the requested merchant, receipt type and September date bounds. Report no matching captured documents only after a successful empty response. Do not fabricate documents, claim the supplier never billed the business, or confuse an authentication or tool failure with zero matches."
             },
             {
               "description": "Check a supplied invoice CSV in a new session without connecting an account.",
@@ -107,7 +101,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "- Describe in the README which connected tools can send, delete or change access, and that none can pay. Anthropic's plugin directory refused 0.2.0 without this.\n- Ship the Claude listing icon at `.claude-plugin/icon.png` and the Receiptor connection as `.mcp.json`, the layout the directory expects. Skills and the Receiptor connection are unchanged."
+        "release_notes": "- Skills now name the Receiptor tools by the names the server uses (for example `documents_bulk_edit` and `email_sources_list`). Before, some steps pointed to tool names that no longer exist.\n- Declare the Receiptor connection in the Claude package from the manifest's `mcp.json`, as the live version does. Anthropic's directory refused 0.2.1, which moved the same server to `.mcp.json`.\n- Keep exactly five positive review test cases for OpenAI's plugin review, which refuses any other number, and check this before each release."
       }
     }
   }

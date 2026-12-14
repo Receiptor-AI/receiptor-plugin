@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2
+
+- Skills now name the Receiptor tools by the names the server uses (for example `documents_bulk_edit` and `email_sources_list`). Before, some steps pointed to tool names that no longer exist.
+- Declare the Receiptor connection in the Claude package from the manifest's `mcp.json`, as the live version does. Anthropic's directory refused 0.2.1, which moved the same server to `.mcp.json`.
+- Keep exactly five positive review test cases for OpenAI's plugin review, which refuses any other number, and check this before each release.
+
 ## 0.2.1
 
 - Describe in the README which connected tools can send, delete or change access, and that none can pay. Anthropic's plugin directory refused 0.2.0 without this.

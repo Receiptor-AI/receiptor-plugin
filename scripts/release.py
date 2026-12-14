@@ -77,9 +77,13 @@ def check(root, base_ref=None):
             raise ValueError(f"{path}: identity/version differs from VERSION; run sync")
     if read_json(root / "references/release-info.json") != source_info(version):
         raise ValueError("Source release-info.json is stale; run sync")
-    publication = read_json(root / MANIFESTS["codex"])["extensions"]["com.openai"]["publication"]
-    if publication.get("release_notes") != release_notes(root, version):
+    openai = read_json(root / MANIFESTS["codex"])["extensions"]["com.openai"]
+    if openai["publication"].get("release_notes") != release_notes(root, version):
         raise ValueError("OpenAI release notes differ from CHANGELOG.md; run sync")
+    # OpenAI's review blocks submission unless the package has exactly five
+    # positive test cases; the portal only reports it after an upload.
+    if len(openai["review"]["test_cases"]["positive"]) != 5:
+        raise ValueError("OpenAI review needs exactly 5 positive test cases")
     if base_ref:
         base_files = git(root, "ls-tree", "--name-only", base_ref).splitlines()
         base_path = "VERSION" if "VERSION" in base_files else MANIFESTS["claude"]
@@ -140,17 +144,11 @@ def package_files(root, host, info):
                 for name, content in files.items()
                 if name != "VERSION" and not name.endswith(".svg")
             }
-            manifest = read_json(root / path)
-            icon = manifest["icon"].removeprefix("./")
+            icon = read_json(root / path)["icon"].removeprefix("./")
             files[icon] = (root / icon).read_bytes()
-            # The directory reads a root mcp.json as another tool's agent-plugins
-            # manifest. Claude Code loads a root .mcp.json without a manifest key,
-            # so the package ships that and drops the source's mcpServers pointer,
-            # which Codex shares and local `claude --plugin-dir .` testing still uses.
-            manifest.pop("mcpServers", None)
-            files[path] = json_bytes(manifest)
-            files[".mcp.json"] = json_bytes(mcp)
-            return files
+            # The manifest and mcp.json ship unchanged. The directory refuses any
+            # change to how a live plugin declares its MCP servers (it refused 0.2.1
+            # for moving the same server to .mcp.json), so keep the live layout.
         if host == "cursor":
             for path in sorted((root / "rules").rglob("*.mdc")):
                 if path.is_symlink():
