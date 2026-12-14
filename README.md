@@ -123,7 +123,7 @@ Add the plugin marketplace in Codex:
 codex plugin marketplace add Receiptor-AI/receiptor-plugin
 ```
 
-The package includes Claude, Codex, and Cursor manifests, four skills, shared workspace checks, and Cursor operating rules. The source keeps one shared `mcp.json` connection configuration. The Claude package ships it as `.mcp.json`, which Claude Code loads on its own:
+The package includes Claude, Codex, and Cursor manifests, four skills, shared workspace checks, and Cursor operating rules. All three packages share one `mcp.json` connection configuration:
 
 ```json
 {

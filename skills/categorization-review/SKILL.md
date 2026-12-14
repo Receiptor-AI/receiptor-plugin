@@ -5,17 +5,17 @@ description: Check expense categories and supplier names on receipts and invoice
 
 # Categorization Review
 
-Use `documents_bulk-edit` for controlled bulk cleanup.
+Use `documents_bulk_edit` for controlled bulk cleanup.
 
 ## Before starting
 
-Read [workspace checks](../../references/workspace-checks.md) and apply the access, scope and categorization-review checks, including `context_readiness`. Resolve relevant unknown context before proposing a classification; readiness alone does not authorize an edit.
+Read [workspace checks](../../references/workspace-checks.md) and apply the access, scope and categorization-review checks, including `context_check_readiness`. Resolve relevant unknown context before proposing a classification; readiness alone does not authorize an edit.
 
 For existing categorization questions, first use `context_requests_list` (paginate the queue) or `context_requests_group` (a returned subset), then `context_requests_resolve` or `context_requests_bulk_resolve` for selected requests. Submit explicit user context, distinguish proposals from confirmed decisions, and follow the same authorization and approval rules as other mutations. `provide_context` may queue recategorization; re-read the document before reporting success. Save lasting guidance with `saveAsMemory` or `memories_save` only when authorized, and do not turn one document's explanation into a workspace-wide rule.
 
 ## Required Workflow
 
-1. Preview first with `documents_bulk-edit` in dry-run mode.
+1. Preview first with `documents_bulk_edit` in dry-run mode.
 2. Review the preview payload with the user:
    - total matching documents
    - sample affected documents
