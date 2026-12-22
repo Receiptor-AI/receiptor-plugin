@@ -98,7 +98,7 @@ class ReleaseTests(unittest.TestCase):
                 transport = json.loads(archive.read("receiptor/mcp.json"))["mcpServers"]["receiptor"]["type"]
                 self.assertEqual(transport, "streamable-http" if host == "openai" else "http")
                 skills.append({name: archive.read(name) for name in names if name.endswith("SKILL.md")})
-        self.assertEqual(len(skills[0]), 4)
+        self.assertEqual(len(skills[0]), 6)
         self.assertEqual(skills[0], skills[1])
         self.assertEqual(skills[1], skills[2])
 

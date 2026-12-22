@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Add the `export-follow-up` skill: find out why documents have not reached QuickBooks or Xero, answer the questions holding them back, and check what is in the books now.
+- Add the `duplicate-cleanup` skill: find documents saved more than once, choose which to keep, and merge or archive the rest after approval.
+- Remove phone scanner and saved view changes from the README, because the Receiptor connection no longer offers them. They stay available in the Receiptor app.
+
 ## 0.2.5
 
 - Declare in the OpenAI package that the Receiptor connection works both without signing in (the free file tools) and with OAuth (workspace tools), which OpenAI calls "mixed". The Claude and Cursor packages, skills and the Receiptor connection are unchanged.

@@ -12,6 +12,8 @@ Ask for what you need in your own words. Your assistant helps you find documents
 | --- | --- |
 | Check a file without signing in | Read the printed fields on a receipt, find likely duplicates in an invoice CSV, or compare a bank CSV with your receipt list. |
 | Find and check saved documents | Look up a receipt or invoice by supplier or date. Check its amount, details, possible duplicates, or whether it was sent to accounting software. |
+| Clean up duplicates | Compare documents saved more than once, choose which to keep, and approve before the copies are archived. |
+| Follow up on accounting exports | See what has not reached QuickBooks or Xero, answer the question holding it back, and check what is in the books now. |
 | Review expense categories | Check how documents are categorized and preview corrections before approving changes. |
 | Summarize your documents | See document counts and totals by supplier, category, or month. Your assistant explains limits that affect the totals. |
 | Prepare a monthly document pack | Gather a draft spreadsheet, available original files, and questions for your accountant to review. |
@@ -60,7 +62,7 @@ The free file checks only read the file you send. When you connect a Receiptor a
 **Delete or remove**
 
 - Archive documents, which you can restore later, and resolve or undo duplicates (`documents_archive`, `documents_resolve_duplicates`, `documents_unlink_duplicate`).
-- Permanently delete a business, an automation, a saved view or a mobile scanner (`businesses_delete`, `automations_delete`, `views_delete`, `mobile_scanners_delete`).
+- Permanently delete a business or an automation (`businesses_delete`, `automations_delete`).
 - Merge, consolidate or clean up businesses (`businesses_merge`, `businesses_consolidate`, `businesses_clean_up`).
 - Delete an email source, which stops monitoring that inbox and disconnects it (`email_sources_delete`).
 - Archive saved business guidance, cancel a recharge, or unlink a document from its accounting export (`memories_archive`, `recharges_cancel`, `integrations_unlink_export`).
@@ -70,7 +72,6 @@ The free file checks only read the file you send. When you connect a Receiptor a
 
 - Start a connection to Google or Microsoft email, Xero, QuickBooks, Google Drive or Dropbox, or reconnect an email account. You sign in with that service yourself (`integrations_connect`, `email_sources_reauthorize`).
 - Turn inbox monitoring on or off (`email_sources_enable_monitoring`, `email_sources_disable_monitoring`).
-- Turn a mobile scanner on or off, which decides whether documents sent from that phone number are processed (`mobile_scanners_activate`, `mobile_scanners_deactivate`).
 
 No tool adds or removes workspace members or changes their roles.
 
@@ -80,7 +81,7 @@ No tool pays money or changes your Receiptor subscription. The billing tools onl
 
 **Other changes**
 
-Tools can also edit document details and expense categories, rename or merge suppliers, save business guidance, create automations and saved views, and update your workspace's business details.
+Tools can also edit document details and expense categories, rename or merge suppliers, save business guidance, create automations, and update your workspace's business details.
 
 ## Your data
 
@@ -123,7 +124,7 @@ Add the plugin marketplace in Codex:
 codex plugin marketplace add Receiptor-AI/receiptor-plugin
 ```
 
-The package includes Claude, Codex, and Cursor manifests, four skills, shared workspace checks, and Cursor operating rules. All three packages share one `mcp.json` connection configuration:
+The package includes Claude, Codex, and Cursor manifests, six skills, shared workspace checks, and Cursor operating rules. All three packages share one `mcp.json` connection configuration:
 
 ```json
 {
@@ -140,6 +141,6 @@ Start a supplied-file check directly. For saved records, complete OAuth and use 
 
 Skills that access saved records use `references/workspace-checks.md` for the checks each task needs. Tools such as `context_check_readiness`, `email_sources_list`, and `integrations_list` remain available to other MCP clients. Clients that do not load this plugin need the skill instructions supplied separately.
 
-The skills are `document-review`, `categorization-review`, `document-analysis`, and `month-end-document-pack`. Document review also handles supplied files. Workspace workflows use live Receiptor data and follow the service’s authorization and approval requirements.
+The skills are `document-review`, `categorization-review`, `document-analysis`, `duplicate-cleanup`, `export-follow-up`, and `month-end-document-pack`. Document review also handles supplied files. Workspace workflows use live Receiptor data and follow the service’s authorization and approval requirements.
 
 </details>
